@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix Social - Topluluk Odaklı İzleme Platformu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #141414;
+            color: white;
+            scroll-behavior: smooth;
+        }
+        .netflix-red { color: #e50914; }
+        .bg-netflix-red { background-color: #e50914; }
+        .bg-card { background-color: #1f1f1f; }
+        
+        .movie-card:hover .overlay { opacity: 1; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .progress-glow {
+            box-shadow: 0 0 10px rgba(229, 9, 20, 0.5);
+        }
+        
+        /* Flowchart Connector Lines */
+        .flow-line::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 100%;
+            width: 2rem;
+            height: 2px;
+            background-color: #3f3f46;
+            transform: translateY(-50%);
+            z-index: 0;
+        }
+        
+        @media (max-width: 768px) {
+            .flow-line::after {
+                top: 100%;
+                left: 50%;
+                width: 2px;
+                height: 2rem;
+                transform: translateX(-50%);
+            }
+        }
+
+        /* Tablo Scrollbar Özelleştirme */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #141414; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #e50914; 
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <nav class="fixed top-0 w-full z-50 bg-black/90 backdrop-blur-md border-b border-zinc-800 px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-8">
+            <div class="text-3xl font-black text-red-600 tracking-tighter cursor-pointer" onclick="switchTab('home')">
+                NETFLIX <span class="text-white text-xs font-light tracking-widest ml-1 border-l pl-2 border-zinc-700">SOCIAL</span>
+            </div>
+            <div class="hidden md:flex gap-6 text-sm font-medium text-gray-400">
+                <button onclick="switchTab('home')" class="nav-btn hover:text-white transition-colors text-white" data-tab="home">Ana Sayfa</button>
+                <button onclick="switchTab('discover')" class="nav-btn hover:text-white transition-colors" data-tab="discover">Keşfet</button>
+                <button onclick="switchTab('mylists')" class="nav-btn hover:text-white transition-colors" data-tab="mylists">Listelerim</button>
+                <button onclick="switchTab('analysis')" class="nav-btn hover:text-red-500 transition-colors font-bold text-red-600" data-tab="analysis">Proje Analizi (Doküman)</button>
+            </div>
+        </div>
+        <div class="flex items-center gap-6">
+            <i class="fa-solid fa-search cursor-pointer text-gray-400 hover:text-white"></i>
+            <div class="relative">
+                <i class="fa-solid fa-bell cursor-pointer text-gray-400 hover:text-white"></i>
+                <span class="absolute -top-1 -right-1 bg-red-600 text-[10px] w-4 h-4 rounded-full flex items-center justify-center">2</span>
+            </div>
+           <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80" class="w-8 h-8 rounded bg-blue-600 flex items-center justify-center font-bold text-sm cursor-pointer hover:ring-2 ring-white">
+        </div>
+    </nav>
+
+    <main class="mt-24 pb-20 px-6 max-w-7xl mx-auto">
+
+        <section id="home" class="tab-content active animate-in fade-in duration-500">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-1 bg-card rounded-2xl p-6 border border-zinc-800">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-black uppercase tracking-wider"><i class="fa-solid fa-trophy text-yellow-500 mr-2"></i> En Güvenilir Top 10</h2>
+                        <span class="text-[10px] text-zinc-500">GÜNCEL: BUGÜN</span>
+                    </div>
+                    <div class="space-y-3" id="leaderboard-list">
+                        <div class="flex items-center justify-between p-3 bg-zinc-800/50 rounded-xl border border-zinc-700 hover:border-red-600 transition-all cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <span class="text-red-600 font-black italic w-6">#1</span>
+                                <div class="w-10 h-10 rounded-full bg-zinc-700 flex items-center justify-center text-xs font-bold border border-zinc-600">SG</div>
+                                <div>
+                                    <p class="text-sm font-bold">SinemaGurusu</p>
+                                    <p class="text-[10px] text-zinc-500">42 Liste • 999+ Takipçi</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-red-500 font-black">4,236</p>
+                                <p class="text-[9px] uppercase tracking-tighter text-zinc-500 font-bold">Güven Skoru</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-zinc-900/50 rounded-xl border border-zinc-800 opacity-80">
+                            <div class="flex items-center gap-3">
+                                <span class="text-zinc-500 font-black italic w-6">#2</span>
+                                <div class="w-10 h-10 rounded-full bg-zinc-700 flex items-center justify-center text-xs font-bold border border-zinc-600">DA</div>
+                                <div><p class="text-sm font-bold">DiziAvcısı</p><p class="text-[10px] text-zinc-500">15 Liste • 670 Takipçi</p></div>
+                            </div>
+                            <div class="text-right"><p class="text-zinc-300 font-bold">3,547</p></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="relative rounded-2xl h-48 bg-gradient-to-r from-red-900 to-zinc-900 p-8 flex flex-col justify-center border border-red-900/30 overflow-hidden">
+                        <div class="absolute right-0 top-0 h-full w-1/3 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
+                        <h1 class="text-3xl font-black mb-2 italic uppercase">Haftanın Küratör Seçimi</h1>
+                        <p class="text-zinc-300 text-sm max-w-md">SinemaGurusu'nun "Zihin Yakan Bilim Kurgular" listesi bugün 250 kişi tarafından izlenmeye başlandı!</p>
+                        <button onclick="switchTab('discover')" class="mt-4 bg-white text-black font-black text-xs px-6 py-2 rounded-full w-max hover:scale-105 transition-transform">LİSTEYİ İNCELE</button>
+                    </div>
+
+                    <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-red-600"></i> Yeni Paylaşılan Listeler</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-card p-4 rounded-xl border border-zinc-800 hover:bg-zinc-800/50 transition-colors cursor-pointer" onclick="switchTab('discover')">
+                            <div class="flex justify-between items-start mb-3">
+                                <h4 class="font-bold text-sm">Nostaljik Türk Filmleri</h4>
+                                <span class="bg-red-600/20 text-red-500 text-[10px] px-2 py-0.5 rounded border border-red-600/30 font-bold italic">PUBLIC</span>
+                            </div>
+                            <div class="flex -space-x-3 mb-4">
+                               <img src="https://images.unsplash.com/photo-1594909122845-11baa439b7bf?auto=format&fit=crop&w=120&h=180&q=80" class="w-12 h-16 rounded border border-zinc-900 object-cover" alt="movie">
+                                <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=120&h=180&q=80" class="w-12 h-16 rounded border border-zinc-900 object-cover" alt="movie">
+                                <div class="w-12 h-16 bg-zinc-500 rounded border border-zinc-600 flex items-center justify-center text-[10px] font-bold">+12</div>
+                            </div>
+                            <div class="flex items-center justify-between text-xs text-zinc-400">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-thumbs-up text-green-500"></i> 874 Beğeni
+                                </div>
+                                <span>Küratör: <b class="text-zinc-200">YeşilçamSever</b></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="discover" class="tab-content animate-in slide-in-from-right-4 duration-500">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-2xl font-black">IMDb PUANLARINA GÖRE KEŞFET</h2>
+                <div class="flex gap-2">
+                    <select class="bg-zinc-900 border border-zinc-700 rounded px-3 py-1 text-xs outline-none focus:border-red-600">
+                        <option>Tüm Türler</option>
+                        <option>Bilim Kurgu</option>
+                        <option>Drama</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                <div onclick="openDetailView()" class="group relative bg-card rounded-lg overflow-hidden border border-zinc-800 cursor-pointer hover:scale-105 transition-all">
+                    <div class="aspect-[2/3] bg-zinc-800 relative">
+                        <img src="https://m.media-amazon.com/images/M/MV5BZjdkOTU3MDktN2IxOS00OGEyLWFmMjktY2FiMmZkNWIyODZiXkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_FMjpg_UX1000_.jpg" class="absolute inset-0 w-full h-full object-cover" alt="Interstellar">
+                        
+                        <div class="absolute top-2 left-2 bg-yellow-500 text-black font-black text-[10px] px-2 py-1 rounded shadow-lg flex items-center gap-1">
+                            <i class="fa-solid fa-star"></i> 8.7
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-60"></div>
+                        <div class="absolute bottom-4 left-4 right-4">
+                            <p class="text-sm font-bold">Interstellar</p>
+                            <p class="text-[10px] text-zinc-400 italic">2014 • Bilim Kurgu</p>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-zinc-900 flex justify-between items-center">
+                        <span class="text-[9px] text-zinc-500 uppercase font-bold tracking-widest">Netflix Orjinal</span>
+                        <i class="fa-solid fa-plus text-xs text-zinc-400 hover:text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="analysis" class="tab-content animate-in fade-in duration-700">
+            <div class="bg-white/5 border border-red-900/20 rounded-3xl p-10 space-y-12">
+                
+                <div class="text-center border-b border-zinc-800 pb-10">
+                    <h1 class="text-4xl font-black netflix-red mb-4">İŞ SÜREÇ ANALİZİ VE TOPLULUK DENEYİMİ</h1>
+                    <p class="text-zinc-400 uppercase tracking-widest text-sm">İŞ SÜREÇLERİ ANALİZİ PROJESİ</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h2 class="text-2xl font-bold mb-4 flex items-center gap-3">
+                            <span class="text-red-600"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                            Mevcut Durum ve Sorun
+                        </h2>
+                        <div class="bg-zinc-900/50 p-6 rounded-xl border border-zinc-800 h-full">
+                            <p class="text-zinc-300 text-sm mb-4">
+                                Mevcut Netflix deneyiminde <strong>"Sosyal Kanıt"</strong> eksikliği, kullanıcıların içerik seçerken vakit kaybetmesine neden olmaktadır.
+                            </p>
+                            <ul class="text-sm text-zinc-400 space-y-2 list-disc pl-5">
+                                <li><strong>Karar Yorgunluğu:</strong> Platform dışı arayış (Ekşi Sözlük, IMDb).</li>
+                                <li><strong>Yorum Eksikliği:</strong> İçerik hakkında gerçek kullanıcı görüşlerinin bulunmaması.</li>
+                                <li><strong>Manuel Kontrol:</strong> IMDb puanları için sürekli uygulama değiştirme gereksinimi.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold mb-4 flex items-center gap-3">
+                            <span class="text-green-500"><i class="fa-solid fa-bullseye"></i></span>
+                            Proje Hedefi ve KPI
+                        </h2>
+                        <div class="bg-zinc-900/50 p-6 rounded-xl border border-zinc-800 h-full flex flex-col justify-center">
+                            <p class="text-xl font-black text-white mb-2">Güven Odaklı Topluluk Ekosistemi</p>
+                            <p class="text-sm text-zinc-400">
+                                <strong>İş Hedefi:</strong> Kullanıcı etkileşimini ve izleme süresini %25 artırmak.<br>
+                                <strong>Teknik Özellik:</strong> %50 izleme tetikleyicisi ve puanlama motoru ile manipülasyonu engellemek.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center text-sm font-black">1</span>
+                        Yalın Süreç: 3M ve EBO Analizi
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-zinc-900 p-6 rounded-xl border border-zinc-800 relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity"><i class="fa-solid fa-hourglass-half text-6xl"></i></div>
+                            <h3 class="text-red-500 font-black mb-1 uppercase text-lg">MUDA</h3>
+                            <p class="text-xs text-zinc-500 font-bold mb-4 uppercase tracking-widest">BEKLEME / İSRAF</p>
+                            <p class="text-sm text-zinc-300 mb-2"><strong>Tespit:</strong> Karar verme sürecindeki platform dışı vakit kaybı.</p>
+                            <p class="text-sm text-green-500 font-bold border-t border-zinc-800 pt-2 mt-2">EBO: Elimine Et</p>
+                            <p class="text-xs text-zinc-400">IMDb ve Yorumları entegre et.</p>
+                        </div>
+                        <div class="bg-zinc-900 p-6 rounded-xl border border-zinc-800 relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity"><i class="fa-solid fa-shuffle text-6xl"></i></div>
+                            <h3 class="text-red-500 font-black mb-1 uppercase text-lg">MURA</h3>
+                            <p class="text-xs text-zinc-500 font-bold mb-4 uppercase tracking-widest">DÜZENSİZLİK</p>
+                            <p class="text-sm text-zinc-300 mb-2"><strong>Tespit:</strong> İçerik önerilerinin kullanıcı zevkiyle uyumsuzluğu.</p>
+                            <p class="text-sm text-blue-500 font-bold border-t border-zinc-800 pt-2 mt-2">EBO: Birleştir</p>
+                            <p class="text-xs text-zinc-400">Sosyal skor ile kişisel listeleri harmanla.</p>
+                        </div>
+                        <div class="bg-zinc-900 p-6 rounded-xl border border-zinc-800 relative overflow-hidden group">
+                            <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity"><i class="fa-solid fa-weight-hanging text-6xl"></i></div>
+                            <h3 class="text-red-500 font-black mb-1 uppercase text-lg">MURI</h3>
+                            <p class="text-xs text-zinc-500 font-bold mb-4 uppercase tracking-widest">YÜKLEME</p>
+                            <p class="text-sm text-zinc-300 mb-2"><strong>Tespit:</strong> Zayıf içeriklerin ana sayfada yoğunluk yaratması.</p>
+                            <p class="text-sm text-yellow-500 font-bold border-t border-zinc-800 pt-2 mt-2">EBO: Optimize Et</p>
+                            <p class="text-xs text-zinc-400">Top 10 Güven Skoru sıralaması.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                    <div>
+                        <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                            <span class="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center text-sm font-black">2</span>
+                            Hedef Persona
+                        </h2>
+                        <div class="bg-zinc-900 p-8 rounded-2xl border border-zinc-800 relative">
+                            <div class="absolute top-4 right-4 text-zinc-700 text-6xl opacity-20"><i class="fa-solid fa-user-graduate"></i></div>
+                            <div class="flex items-center gap-6 mb-6">
+                                <div class="w-20 h-20 rounded-full bg-cover bg-center border-4 border-red-900" style="background-image: url('https://media.istockphoto.com/id/878934610/photo/portrait-of-male-student-working-at-laptop-in-college-library.jpg?s=612x612&w=0&k=20&c=mllbagYIWuBhGmrtewaui0g0HDOTRcIQdoTC7nfkfsU=');"></div>
+                                <div>
+                                    <h4 class="text-xl font-black">Kararsız Kerem</h4>
+                                    <p class="text-xs text-red-500 font-bold uppercase tracking-widest">24, Öğrenci</p>
+                                </div>
+                            </div>
+                            <blockquote class="italic text-zinc-300 border-l-2 border-red-600 pl-4 mb-4 text-sm">
+                                "Film aramak izlemekten uzun sürüyor."
+                            </blockquote>
+                            <div class="space-y-2 mt-4">
+                                <p class="text-xs text-zinc-400"><strong class="text-white">Motivasyon:</strong> Vakit kaybetmeden kaliteli içeriğe ulaşmak.</p>
+                                <p class="text-xs text-zinc-400"><strong class="text-white">Sancı Noktası:</strong> Dış yorumlara ihtiyaç duyma.</p>
+                                <p class="text-xs text-zinc-400"><strong class="text-white">Beklenti:</strong> Güvendiği kişilerin listelerini takip edebilmek.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                            <span class="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center text-sm font-black">3</span>
+                            Kano Modeli
+                        </h2>
+                        <div class="space-y-3">
+                            <div class="flex items-center bg-zinc-800/40 p-3 rounded-lg border-l-4 border-red-600">
+                                <div class="w-24 font-bold text-xs uppercase text-zinc-500">Olmazsa Olmaz</div>
+                                <div class="text-sm">Liste Oluşturma ve İzleme Verisi Takibi.</div>
+                            </div>
+                            <div class="flex items-center bg-zinc-800/40 p-3 rounded-lg border-l-4 border-yellow-500">
+                                <div class="w-24 font-bold text-xs uppercase text-zinc-500">Performans</div>
+                                <div class="text-sm">IMDb Puan Senkronizasyonu ve Filtreleme.</div>
+                            </div>
+                            <div class="flex items-center bg-zinc-800/40 p-3 rounded-lg border-l-4 border-green-500">
+                                <div class="w-24 font-bold text-xs uppercase text-zinc-500">Heyecan Verici</div>
+                                <div class="text-sm">Top 10 Liderlik Tablosu ve Güven Skoru.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center text-sm font-black">4</span>
+                        To-Be Süreç ve RACI Matrisi
+                    </h2>
+                    
+                    <div class="flex flex-wrap gap-4 mb-8">
+                        <div class="bg-blue-900/20 border border-blue-900/50 p-4 rounded-lg flex-1">
+                            <h4 class="font-bold text-blue-500 text-sm mb-1"><i class="fa-solid fa-lock mr-2"></i>%50 İzleme Bariyeri</h4>
+                            <p class="text-xs text-zinc-400">Manipülasyonu engellemek için zorunlu eşik.</p>
+                        </div>
+                        <div class="bg-yellow-900/20 border border-yellow-900/50 p-4 rounded-lg flex-1">
+                            <h4 class="font-bold text-yellow-500 text-sm mb-1"><i class="fa-solid fa-database mr-2"></i>IMDb Senkronizasyonu</h4>
+                            <p class="text-xs text-zinc-400">Gerçek zamanlı veri çekme API entegrasyonu.</p>
+                        </div>
+                        <div class="bg-green-900/20 border border-green-900/50 p-4 rounded-lg flex-1">
+                            <h4 class="font-bold text-green-500 text-sm mb-1"><i class="fa-solid fa-chart-line mr-2"></i>Güven Skoru</h4>
+                            <p class="text-xs text-zinc-400">Listenin beğeni almasıyla artan kullanıcı otoritesi.</p>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto bg-zinc-900 rounded-xl border border-zinc-800">
+                        <table class="w-full text-left text-sm text-zinc-400">
+                            <thead class="text-xs text-zinc-200 uppercase bg-zinc-800">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3">Aktivite / İş Paketi</th>
+                                    <th scope="col" class="px-6 py-3 text-center">Küratör (User)</th>
+                                    <th scope="col" class="px-6 py-3 text-center">Ürün Müdürü</th>
+                                    <th scope="col" class="px-6 py-3 text-center">Yazılım Ekibi</th>
+                                    <th scope="col" class="px-6 py-3 text-center">IMDb API</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-zinc-800">
+                                <tr class="hover:bg-zinc-800/50">
+                                    <td class="px-6 py-4 font-medium text-white">Liste Paylaşımı & Gizlilik</td>
+                                    <td class="px-6 py-4 text-center font-bold text-green-500">R (Responsible)</td>
+                                    <td class="px-6 py-4 text-center text-blue-400">A (Accountable)</td>
+                                    <td class="px-6 py-4 text-center">-</td>
+                                    <td class="px-6 py-4 text-center">-</td>
+                                </tr>
+                                <tr class="hover:bg-zinc-800/50">
+                                    <td class="px-6 py-4 font-medium text-white">Puanlama Algoritması (%50 Kuralı)</td>
+                                    <td class="px-6 py-4 text-center text-yellow-500">I (Informed)</td>
+                                    <td class="px-6 py-4 text-center text-blue-400">A / C</td>
+                                    <td class="px-6 py-4 text-center font-bold text-green-500">R</td>
+                                    <td class="px-6 py-4 text-center">-</td>
+                                </tr>
+                                <tr class="hover:bg-zinc-800/50">
+                                    <td class="px-6 py-4 font-medium text-white">Skor Hesaplama</td>
+                                    <td class="px-6 py-4 text-center text-yellow-500">I</td>
+                                    <td class="px-6 py-4 text-center text-blue-400">C (Consulted)</td>
+                                    <td class="px-6 py-4 text-center text-green-500">R / A</td>
+                                    <td class="px-6 py-4 text-center text-purple-400">C</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="p-2 text-[10px] text-zinc-600 text-right bg-zinc-900">Kaynak: Paydaş Yönetimi ve RACI Matrisi</div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center text-sm font-black">5</span>
+                        Algoritmik Akış Şeması (Process Flow)
+                    </h2>
+                    <div class="bg-zinc-900/30 p-8 rounded-xl border border-zinc-800 overflow-x-auto">
+                        <div class="flex flex-col md:flex-row items-center justify-between gap-4 min-w-[600px]">
+                            
+                            <div class="relative z-10 w-40 p-4 bg-zinc-800 rounded-lg border border-zinc-600 text-center flow-line">
+                                <div class="text-xs text-zinc-400 uppercase tracking-widest mb-1">BAŞLANGIÇ</div>
+                                <div class="font-bold text-sm text-white"><i class="fa-solid fa-play mr-2 text-red-500"></i>İzleme Başla</div>
+                            </div>
+
+                            <div class="relative z-10 w-40 p-4 bg-zinc-800 rounded-lg border border-zinc-600 text-center flow-line">
+                                <div class="text-xs text-zinc-400 uppercase tracking-widest mb-1">AKSİYON</div>
+                                <div class="font-bold text-sm text-white">Veri Takibi</div>
+                                <div class="text-[10px] text-zinc-500 mt-1">Real-time Progress</div>
+                            </div>
+
+                            <div class="relative z-10 w-40 aspect-square flex flex-col items-center justify-center bg-zinc-900 rounded-full border-2 border-yellow-500 text-center shadow-[0_0_15px_rgba(234,179,8,0.2)] flow-line">
+                                <i class="fa-solid fa-scale-balanced text-yellow-500 mb-2"></i>
+                                <div class="font-bold text-xs text-white">İlerleme > %50?</div>
+                            </div>
+
+                            <div class="relative z-10 w-40 p-4 bg-zinc-800 rounded-lg border-2 border-green-500 text-center shadow-[0_0_15px_rgba(34,197,94,0.2)] flow-line">
+                                <div class="text-xs text-green-500 font-black uppercase tracking-widest mb-1">EVET</div>
+                                <div class="font-bold text-sm text-white"><i class="fa-solid fa-lock-open mr-2 text-green-500"></i>Kilit Aç</div>
+                                <div class="text-[10px] text-zinc-400 mt-1">Yorum Aktif</div>
+                            </div>
+
+                            <div class="relative z-10 w-40 p-4 bg-zinc-800 rounded-lg border border-zinc-600 text-center">
+                                <div class="text-xs text-zinc-400 uppercase tracking-widest mb-1">SONUÇ</div>
+                                <div class="font-bold text-sm text-white">Skor Güncelle</div>
+                                <div class="text-[10px] text-zinc-500 mt-1">+Güven Puanı</div>
+                            </div>
+
+                        </div>
+                        <div class="mt-4 flex justify-center md:pl-20">
+                            <div class="text-xs text-zinc-500 flex items-center gap-2">
+                                <span class="text-red-500 font-bold">HAYIR:</span>
+                                <span class="bg-zinc-800 px-2 py-1 rounded border border-zinc-700">Yorum Alanı Pasif Kalır (Anti-Spam)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center text-sm font-black">6</span>
+                        Agile Geliştirme: Kullanıcı Hikayeleri
+                    </h2>
+                    <div class="space-y-4">
+                        <div class="flex gap-4 bg-zinc-900/50 p-5 rounded-xl border border-zinc-800 items-start">
+                            <div class="mt-1"><i class="fa-solid fa-comments text-red-600 text-xl"></i></div>
+                            <div>
+                                <h4 class="font-bold text-white text-sm mb-1">Kullanıcı Hikayesi</h4>
+                                <p class="text-sm text-zinc-400">"Bir küratör olarak, listemi public yapmak istiyorum; böylece diğerlerine ilham verip skorumu artırabilirim."</p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4 bg-zinc-900/50 p-5 rounded-xl border border-zinc-800 items-start">
+                            <div class="mt-1"><i class="fa-solid fa-code text-red-600 text-xl"></i></div>
+                            <div>
+                                <h4 class="font-bold text-white text-sm mb-1">Kabul Kriteri (Gherkin)</h4>
+                                <p class="text-sm text-zinc-400 font-mono bg-black/30 p-2 rounded mt-1">
+                                    <span class="text-red-500 font-bold">GIVEN</span> kullanıcı listelerim sayfasındadır, <br>
+                                    <span class="text-red-500 font-bold">WHEN</span> "Public Yap" butonuna tıklar, <br>
+                                    <span class="text-red-500 font-bold">THEN</span> liste topluluk ana sayfasında görünür olur.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4 bg-zinc-900/50 p-5 rounded-xl border border-zinc-800 items-start">
+                            <div class="mt-1"><i class="fa-solid fa-star text-red-600 text-xl"></i></div>
+                            <div>
+                                <h4 class="font-bold text-white text-sm mb-1">Yorum Gereksinimi</h4>
+                                <p class="text-sm text-zinc-400">"Bir izleyici olarak, sadece bitirdiğim içeriklere yorum yapabilmek istiyorum; böylece spam yorumları engellenmiş olur."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center text-sm font-black">7</span>
+                        MVP Prototip: Kritik Ekranlar
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                         <div class="bg-zinc-900/80 p-6 rounded-xl border-l-4 border-yellow-500">
+                            <h4 class="font-bold text-lg mb-2 flex items-center gap-2"><i class="fa-solid fa-trophy text-yellow-500"></i> Liderlik Tablosu</h4>
+                            <p class="text-sm text-zinc-400">En yüksek güven skoruna sahip 10 kullanıcı.</p>
+                         </div>
+                         <div class="bg-zinc-900/80 p-6 rounded-xl border-l-4 border-red-600">
+                            <h4 class="font-bold text-lg mb-2 flex items-center gap-2"><i class="fa-solid fa-circle-play text-red-600"></i> İçerik Detay</h4>
+                            <p class="text-sm text-zinc-400">%50 izleme uyarısı ve IMDb rozeti.</p>
+                         </div>
+                         <div class="bg-zinc-900/80 p-6 rounded-xl border-l-4 border-blue-500">
+                            <h4 class="font-bold text-lg mb-2 flex items-center gap-2"><i class="fa-solid fa-user-gear text-blue-500"></i> Profil</h4>
+                            <p class="text-sm text-zinc-400">Public/Private liste anahtarı ve rozetler.</p>
+                         </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center text-sm font-black">8</span>
+                        Ürün Yol Haritası (Story Mapping)
+                    </h2>
+                    <div class="flex flex-col md:flex-row gap-4 overflow-x-auto pb-4">
+                        <div class="min-w-[200px] flex-1 bg-red-900/10 p-5 rounded-xl border border-red-900/40 relative">
+                            <div class="absolute -top-0 left-4 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">FAZ 1</div>
+                            <h4 class="text-white font-bold text-sm mt-2 mb-2">MVP</h4>
+                            <p class="text-xs text-zinc-400">IMDb Senkronizasyonu ve Temel Yorum Sistemi.</p>
+                        </div>
+                        <div class="min-w-[200px] flex-1 bg-zinc-800 p-5 rounded-xl border border-zinc-700 relative">
+                            <div class="absolute -top-0 left-4 bg-zinc-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">FAZ 2</div>
+                            <h4 class="text-white font-bold text-sm mt-2 mb-2">SOSYAL</h4>
+                            <p class="text-xs text-zinc-400">Public Listeler ve Beğeni/Puanlama Motoru.</p>
+                        </div>
+                        <div class="min-w-[200px] flex-1 bg-zinc-800 p-5 rounded-xl border border-zinc-700 relative opacity-70">
+                            <div class="absolute -top-0 left-4 bg-zinc-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">FAZ 3</div>
+                            <h4 class="text-white font-bold text-sm mt-2 mb-2">TRUST</h4>
+                            <p class="text-xs text-zinc-400">Güven Skoru Algoritması ve Top 10 Listesi.</p>
+                        </div>
+                        <div class="min-w-[200px] flex-1 bg-zinc-800 p-5 rounded-xl border border-zinc-700 relative opacity-50">
+                            <div class="absolute -top-0 left-4 bg-zinc-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">FAZ 4</div>
+                            <h4 class="text-white font-bold text-sm mt-2 mb-2">GAMIFY</h4>
+                            <p class="text-xs text-zinc-400">Rozetler, Seviyeler ve Topluluk Etkinlikleri.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="detail-view" class="mt-10 bg-card rounded-3xl p-8 border border-zinc-800 hidden">
+             <div class="flex flex-col md:flex-row gap-10">
+                <div class="w-full md:w-1/3 aspect-[2/3] bg-zinc-800 rounded-2xl relative overflow-hidden group shadow-2xl">
+                    <img src="https://m.media-amazon.com/images/M/MV5BZjdkOTU3MDktN2IxOS00OGEyLWFmMjktY2FiMmZkNWIyODZiXkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_FMjpg_UX1000_.jpg" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="Interstellar">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80"></div>
+                    <div class="absolute bottom-6 left-6 right-6 text-center">
+                        <button class="bg-white text-black font-black w-full py-3 rounded-xl hover:scale-105 transition-transform shadow-lg">
+                            <i class="fa-solid fa-play mr-2"></i> OYNAT
+                        </button>
+                    </div>
+                </div>
+                 <div class="flex-1 space-y-6">
+                    <div>
+                        <div class="flex items-center gap-3 mb-2">
+                            <h1 class="text-4xl font-black italic">INTERSTELLAR</h1>
+                            <span class="bg-yellow-500 text-black px-2 py-1 rounded text-xs font-black">IMDb 8.7</span>
+                        </div>
+                        <p class="text-zinc-400">Nolan'ın başyapıtı. Uzay, zaman ve insan duygularının derinliği...</p>
+                    </div>
+
+                    <div class="bg-black p-6 rounded-2xl border border-zinc-800">
+                        <div class="flex justify-between items-end mb-4">
+                            <div>
+                                <h4 class="text-xs font-bold text-zinc-500 uppercase">İzleme İlerlemesi</h4>
+                                <p id="progress-text" class="text-xl font-black italic text-red-500">35%</p>
+                            </div>
+                            <button onclick="increaseProgress()" class="bg-zinc-800 text-[10px] px-3 py-1 rounded hover:bg-zinc-700 font-bold uppercase">Sahneleri Atla (Hızlı Test)</button>
+                        </div>
+                        <div class="w-full h-3 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800">
+                            <div id="progress-bar" class="h-full bg-netflix-red transition-all duration-700 progress-glow" style="width: 35%"></div>
+                        </div>
+                        <p id="barrier-alert" class="mt-4 text-[10px] text-zinc-500 flex items-center gap-2">
+                            <i class="fa-solid fa-lock"></i> Yorum yapmak ve puan kazandırmak için en az %50 izlemeniz gerekmektedir.
+                        </p>
+                    </div>
+
+                    <div id="comment-area" class="opacity-30 pointer-events-none transition-opacity duration-500">
+                        <div class="flex gap-4 mb-4">
+                            <button class="flex-1 border border-zinc-800 py-3 rounded-xl hover:border-green-500 hover:text-green-500 transition-colors flex items-center justify-center gap-2 font-bold text-sm">
+                                <i class="fa-solid fa-thumbs-up"></i> TAVSİYE ET
+                            </button>
+                            <button class="flex-1 border border-zinc-800 py-3 rounded-xl hover:border-red-600 hover:text-red-600 transition-colors flex items-center justify-center gap-2 font-bold text-sm">
+                                <i class="fa-solid fa-thumbs-down"></i> TAVSİYE ETME
+                            </button>
+                        </div>
+                        <textarea class="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-4 text-sm outline-none focus:border-red-600 h-32" placeholder="Harika bir deneyimdi, listene eklemelisin..."></textarea>
+                        <button class="mt-4 w-full bg-red-600 py-4 rounded-xl font-black tracking-widest text-sm hover:bg-red-700">YORUMU YAYINLA & SKOR KAZANDIR</button>
+                    </div>
+                 </div>
+             </div>
+        </section>
+
+    </main>
+
+    <footer class="mt-20 border-t border-zinc-900 py-10 text-center text-zinc-600 text-[10px] uppercase tracking-widest">
+        Netflix Social | İş Süreç Analizi Final Projesi Prototipi | © 2025
+    </footer>
+
+    <script>
+        let currentProgress = 35;
+
+        function switchTab(tabId) {
+            // Update Navigation UI
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-white');
+                if(btn.dataset.tab === tabId) btn.classList.add('text-white');
+            });
+
+            // Update Sections
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+
+            if(tabId === 'discover') {
+                document.getElementById('detail-view').classList.add('hidden');
+            } else if (tabId === 'analysis') {
+                 document.getElementById('detail-view').classList.add('hidden');
+            }
+        }
+
+        function openDetailView() {
+            document.getElementById('discover').classList.remove('active');
+            document.getElementById('detail-view').classList.remove('hidden');
+            document.getElementById('detail-view').classList.add('active');
+            
+            // Highlight Keşfet tab as active parent
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('text-white'));
+            document.querySelector('[data-tab="discover"]').classList.add('text-white');
+        }
+
+        function increaseProgress() {
+            if(currentProgress < 100) {
+                currentProgress += 15;
+                if(currentProgress > 100) currentProgress = 100;
+                
+                updateUI();
+            }
+        }
+
+        function updateUI() {
+            const bar = document.getElementById('progress-bar');
+            const txt = document.getElementById('progress-text');
+            const alertBox = document.getElementById('barrier-alert');
+            const commentArea = document.getElementById('comment-area');
+
+            bar.style.width = currentProgress + '%';
+            txt.innerText = currentProgress + '%';
+
+            if(currentProgress >= 50) {
+                commentArea.classList.remove('opacity-30', 'pointer-events-none');
+                alertBox.innerHTML = '<i class="fa-solid fa-lock-open text-green-500"></i> İçerik doğrulandı! Artık yorum yapabilir ve puan kazandırabilirsiniz.';
+                alertBox.classList.remove('text-zinc-500');
+                alertBox.classList.add('text-green-500');
+            }
+        }
+
+        // Initialize UI
+        updateUI();
+    </script>
+</body>
+</html>
