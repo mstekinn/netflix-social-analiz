@@ -8,7 +8,7 @@
 
 Bu proje, Netflix kullanıcılarının yaşadığı "Karar Yorgunluğu" (Decision Fatigue) problemini çözmek amacıyla geliştirilmiş bir **Minimum Viable Product (MVP)** prototipidir. Sadece bir arayüz tasarımı değil; arkasında **3M, Kano Modeli ve RACI Matrisi** gibi İş Süreç Analizi metodolojilerinin bulunduğu bir ürün geliştirme simülasyonudur.
 
-🔗 **Canlı Demo:** (https://github.com/mstekinn/netflix-social-analiz/blob/main/index.html)
+🔗 **Canlı Demo:** https://lnkd.in/dfdxKe3J
 
 ---
 
